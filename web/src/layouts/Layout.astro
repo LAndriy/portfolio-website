@@ -50,6 +50,22 @@ const { title } = Astro.props;
 
       // Логіка Lenis та курсора (з попереднього кроку)
       const lenis = new Lenis({ duration: 1.5, smooth: true });
+
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault(); // Вимикаємо стандартну "телепортацію"
+          const target = this.getAttribute('href');
+          
+          if (target && target !== '#') {
+            lenis.scrollTo(target, {
+              offset: 0,
+              duration: 1.5, // Можна налаштувати швидкість польоту до футера
+              easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+            });
+          }
+        });
+      });
+      
       const cursor = document.getElementById('custom-cursor');
       let mouseX = 0, mouseY = 0, cursorX = 0, cursorY = 0;
 

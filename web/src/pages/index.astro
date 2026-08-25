@@ -3,35 +3,25 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
-import Gallery from '../components/Gallery.astro';
+import GalleryTeaser from '../components/GalleryTeaser.astro'; // Підключили тизер
 import Footer from '../components/Footer.astro';
 ---
 
-<Layout title="Портфоліо Фотографа | Visual Storyteller">
-  
+<Layout title="Фотограф | Visual Storyteller">
   <Header />
   
   <main>
     <Hero />
-    
-    <!-- Додаємо id, щоб якірне посилання з Header ("Work") плавно скролило сюди -->
-    <section id="gallery">
-      <Gallery />
-    </section>
+    <!-- Тизер замість повної галереї -->
+    <GalleryTeaser /> 
   </main>
 
   <Footer />
-  
 </Layout>
 
 <style>
-  /* 
-    Тут залишається мінімум стилів, адже все основне 
-    рознесено по компонентах та Layout.
-  */
   main {
     width: 100%;
-    /* Ховаємо можливий горизонтальний скрол */
     overflow-x: hidden; 
   }
 </style>
