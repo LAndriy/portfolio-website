@@ -1,0 +1,92 @@
+---
+// src/components/Header.astro
+---
+
+<header class="site-header">
+  <div class="logo">
+    <!-- Замість тексту тут згодом можна вставити SVG-логотип -->
+    <a href="/">NAME.</a> 
+  </div>
+  
+  <nav class="navigation">
+    <a href="#gallery" class="nav-link">Work</a>
+    <a href="#contact" class="nav-link">Contact</a>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 3vh 5vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    /* mix-blend-mode дозволяє тексту залишатися видимим на будь-якому фоні */
+    mix-blend-mode: difference; 
+    color: #FFF; 
+  }
+
+  .logo a {
+    /* Тут використовуватиметься ваш акцентний, жирний шрифт */
+    font-family: 'Playfair Display', serif; 
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: inherit;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .navigation {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .nav-link {
+    /* Тут використовується ваш простий, тонкий шрифт */
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 400;
+    text-decoration: none;
+    color: inherit;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    position: relative;
+    padding-bottom: 4px;
+  }
+
+  /* Плавний hover-ефект для посилань (підкреслення) */
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background-color: #FFF;
+    transition: width 0.3s ease;
+  }
+
+  .nav-link:hover::after {
+    width: 100%;
+  }
+
+  /* Мобільна адаптація */
+  @media (max-width: 768px) {
+    .site-header {
+      padding: 3vh 4vw;
+    }
+    
+    .navigation {
+      gap: 1rem;
+    }
+    
+    .nav-link {
+      font-size: 0.8rem;
+    }
+  }
+</style>

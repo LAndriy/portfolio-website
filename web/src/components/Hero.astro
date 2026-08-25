@@ -1,0 +1,175 @@
+---
+// src/components/Hero.astro
+---
+
+<section class="hero-section">
+  <!-- Фонове відео -->
+  <div class="video-wrapper">
+    <video 
+      autoplay 
+      loop 
+      muted 
+      playsinline 
+      class="hero-video"
+      poster="/images/hero-poster.jpg" 
+    >
+      <!-- Шлях до вашого відео (покладіть його в папку public/videos/) -->
+      <source src="/videos/hero-bg.mp4" type="video/mp4" />
+    </video>
+    
+    <!-- Затемнення для контрасту тексту -->
+    <div class="video-overlay"></div>
+  </div>
+
+  <!-- Контент першого екрана -->
+  <div class="hero-content">
+    <h1 class="hero-title">Visual<br>Storyteller.</h1>
+    <p class="hero-subtitle">Емоційна фотографія та кінематографія</p>
+  </div>
+
+  <!-- Елегантний індикатор скролу -->
+  <div class="scroll-indicator">
+    <span class="scroll-text">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<style>
+  .hero-section {
+    position: relative;
+    width: 100%;
+    height: 100vh; /* Займає всю висоту екрана */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 5vw;
+    overflow: hidden;
+    color: #FFF; /* Білий текст поверх відео */
+  }
+
+  /* 
+    ВІДЕО ТА ОВЕРЛЕЙ 
+  */
+  .video-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  .hero-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Відео заповнює весь екран без спотворення пропорцій */
+    transform: scale(1.05); /* Легке збільшення, щоб уникнути білих країв при скролі */
+  }
+
+.video-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      to bottom, 
+      rgba(0, 0, 0, 0.3) 0%, 
+      rgba(0, 0, 0, 0.1) 50%, 
+      rgba(0, 0, 0, 0.4) 100%
+    );
+    z-index: 1; /* Додаємо цей рядок */
+  }
+
+  /* 
+    ТИПОГРАФІКА 
+  */
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    margin-top: 10vh; /* Зсув від центру */
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 8vw;
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    margin: 0 0 1.5rem 0;
+    text-transform: uppercase;
+  }
+
+  .hero-subtitle {
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin: 0;
+  }
+
+  /* 
+    ІНДИКАТОР СКРОЛУ 
+  */
+  .scroll-indicator {
+    position: absolute;
+    bottom: 5vh;
+    left: 5vw;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    z-index: 2;
+  }
+
+  .scroll-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    opacity: 0.6;
+  }
+
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background-color: #FFF;
+    opacity: 0.4;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Анімація лінії скролу */
+  .scroll-line::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background-color: #FFF;
+    animation: scrollAnim 2s infinite ease-in-out;
+  }
+
+  @keyframes scrollAnim {
+    0% { left: -100%; }
+    50% { left: 100%; }
+    100% { left: 100%; }
+  }
+
+  /* 
+    МОБІЛЬНА АДАПТАЦІЯ 
+  */
+  @media (max-width: 768px) {
+    .hero-title {
+      font-size: 14vw;
+    }
+    .hero-subtitle {
+      font-size: 0.8rem;
+    }
+    .scroll-indicator {
+      bottom: 8vh;
+    }
+  }
+</style>
