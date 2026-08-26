@@ -4,13 +4,13 @@
 
 <section class="teaser-section">
   <div class="teaser-content">
-    <h2 class="teaser-title">Selected<br>Works.</h2>
-    <p class="teaser-description">
+    <h2 class="teaser-title reveal reveal-delay-1">Selected<br>Works.</h2>
+    <p class="teaser-description reveal reveal-right reveal-delay-2">
       Тут зібрані найкращі моменти, емоції та історії. 
       Кожен кадр — це окремий світ.
     </p>
     
-    <a href="/gallery" class="custom-button">
+    <a href="/gallery" class="custom-button reveal reveal-left reveal-delay-3">
       <span class="button-text">Відкрити галерею</span>
       <div class="button-line"></div>
     </a>
@@ -36,7 +36,6 @@
     gap: 3rem;
   }
 
-  /* Величезний контрастний заголовок */
   .teaser-title {
     font-family: 'Playfair Display', serif;
     font-size: 8vw;
@@ -48,7 +47,6 @@
     margin: 0;
   }
 
-  /* Опис тонким шрифтом */
   .teaser-description {
     font-family: 'Inter', sans-serif;
     font-size: 1rem;
@@ -59,7 +57,6 @@
     margin: 0;
   }
 
-  /* Стилізована кнопка */
   .custom-button {
     display: inline-flex;
     flex-direction: column;
@@ -68,7 +65,7 @@
     text-decoration: none;
     color: #111;
     margin-top: 2rem;
-    group: hover; /* Для hover-ефекту лінії */
+    group: hover;
   }
 
   .button-text {
@@ -87,7 +84,7 @@
   }
 
   .custom-button:hover .button-line {
-    transform: scaleX(0.3); /* Лінія стискається при наведенні */
+    transform: scaleX(0.3);
   }
 
   @media (max-width: 768px) {

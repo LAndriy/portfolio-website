@@ -13,13 +13,11 @@ const { title } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
-    <!-- Тут можна підключити шрифти з Google Fonts -->
   </head>
   <body>
-    <!-- Кастомний курсор -->
     <div class="custom-cursor" id="custom-cursor"></div>
 
-    <slot /> <!-- Сюди буде підставлятися контент кожної сторінки -->
+    <slot />
 
     <style is:global>
       html, body {
@@ -29,37 +27,61 @@ const { title } = Astro.props;
         overflow-x: hidden;
         scroll-behavior: initial;
         cursor: none; 
-        font-family: 'Inter', sans-serif; /* Ваш базовий шрифт */
+        font-family: 'Inter', sans-serif;
         background-color: #FAFAFA;
       }
       *, *::before, *::after {
         box-sizing: border-box;
       }
       
-      /* Стилі курсора (з попереднього кроку) */
-      .custom-cursor { position: fixed; top: 0; left: 0; width: 16px; height: 16px; background-color: #111; border-radius: 50%; pointer-events: none; z-index: 9999; mix-blend-mode: difference; transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease; will-change: transform; }
+      /* Стилі курсора */
+      .custom-cursor { position: fixed; top: 0; left: 0; width: 16px; height: 16px; background-color: #111; border-radius: 35%; pointer-events: none; z-index: 9999; mix-blend-mode: difference; transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease; will-change: transform; }
       .custom-cursor.hovered { width: 80px; height: 80px; background-color: rgba(255, 255, 255, 0.9); mix-blend-mode: normal; }
       @media (max-width: 768px) {
         html, body { cursor: auto; }
         .custom-cursor { display: none; }
       }
+
+      /* Стилі анімації */
+      .reveal {
+       opacity: 0;
+       transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), 
+                   transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+       will-change: opacity, transform;
+      }
+
+      .reveal-bottom { transform: translateY(40px); }
+      .reveal-top    { transform: translateY(-40px); }
+      .reveal-left   { transform: translateX(-40px); }
+      .reveal-right  { transform: translateX(40px); }
+
+      reveal-scale  { transform: scale(0.95); }
+
+      .reveal.active {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+
+      .reveal-delay-1 { transition-delay: 0.2s; }
+      .reveal-delay-2 { transition-delay: 0.5s; }
+      .reveal-delay-3 { transition-delay: 0.8s; }
     </style>
 
     <script>
       import Lenis from '@studio-freight/lenis';
 
-      // Логіка Lenis та курсора (з попереднього кроку)
+      /* Логіка Lenis та курсора */
       const lenis = new Lenis({ duration: 1.5, smooth: true });
 
       document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
-          e.preventDefault(); // Вимикаємо стандартну "телепортацію"
+          e.preventDefault();
           const target = this.getAttribute('href');
           
           if (target && target !== '#') {
             lenis.scrollTo(target, {
               offset: 0,
-              duration: 1.5, // Можна налаштувати швидкість польоту до футера
+              duration: 2,
               easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
             });
           }
@@ -73,12 +95,43 @@ const { title } = Astro.props;
 
       function raf(time) {
         lenis.raf(time);
-        cursorX += (mouseX - cursorX) * 0.15;
-        cursorY += (mouseY - cursorY) * 0.15;
+        cursorX += (mouseX - cursorX) * 0.3;
+        cursorY += (mouseY - cursorY) * 0.3;
         if (cursor) cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
         requestAnimationFrame(raf);
       }
       requestAnimationFrame(raf);
+
+      /* Логіка анімації */
+      const observerOptions = {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.25
+    };
+
+    const observer = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    /* SOUND DESIGN */
+    const hoverSound = new Audio('/sounds/hover.mp3');
+    hoverSound.volume = 0.15; // Робимо звук ДУЖЕ тихим (15% гучності)
+
+    const interactiveElements = document.querySelectorAll('a, .grid-item img');
+
+    interactiveElements.forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        hoverSound.currentTime = 0; 
+        hoverSound.play().catch(() => {}); 
+      });
+    });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
     </script>
   </body>
 </html>

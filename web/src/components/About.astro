@@ -1,0 +1,119 @@
+---
+// src/components/About.astro
+---
+
+<section class="about-section" id="about">
+  <div class="about-container">
+    
+    <!-- Ліва колонка -->
+    <div class="about-text">
+      <h2 class="section-title reveal reveal-left">Behind <br> the lens.</h2>
+      <p class="description reveal reveal-left reveal-delay-1">
+        Я — візуальний сторітелер, що спеціалізується на комерційній та арт-фотографії. 
+        Моя мета — створювати не просто красиві кадри, а розповідати глибокі історії, 
+        фіксувати справжні емоції та підкреслювати унікальний характер кожного клієнта.
+      </p>
+    </div>
+
+    <!-- Права колонка-->
+    <div class="about-stats">
+      <div class="stat-block reveal reveal-right reveal-delay-1">
+        <span class="stat-number">5+</span>
+        <span class="stat-label">Років досвіду</span>
+      </div>
+      
+      <div class="stat-block reveal reveal-right reveal-delay-2">
+        <span class="stat-label"><strong>Напрямки:</strong><br> Fashion, Portrait, Commercial</span>
+      </div>
+
+      <div class="stat-block reveal reveal-right reveal-delay-3">
+        <span class="stat-label"><strong>Публікації та проєкти:</strong><br> Vogue, Harper's Bazaar, Місцеві бренди</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .about-section {
+    background-color: #FAFAFA;
+    padding: 15vh 5vw;
+    color: #111;
+  }
+
+  .about-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5vw;
+    align-items: center;
+  }
+
+  /* Стилі лівої колонки */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 5vw;
+    line-height: 1;
+    text-transform: uppercase;
+    margin: 0 0 2rem 0;
+  }
+
+  .description {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: #555;
+    max-width: 500px;
+  }
+
+  /* Стилі правої колонки */
+  .about-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    padding-left: 4vw;
+    border-left: 1px solid rgba(0, 0, 0, 0.1); /* Тонка лінія розділення */
+  }
+
+  .stat-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    line-height: 1;
+    font-weight: 700;
+  }
+
+  .stat-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #111;
+    line-height: 1.4;
+  }
+
+  /* Адаптивність для телефонів */
+  @media (max-width: 768px) {
+    .about-container {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+    
+    .section-title {
+      font-size: 12vw;
+    }
+
+    .about-stats {
+      padding-left: 0;
+      border-left: none;
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+      padding-top: 3rem;
+    }
+  }
+</style>

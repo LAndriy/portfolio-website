@@ -5,25 +5,70 @@ import { urlFor } from '../utils/sanity.ts';
 const query = `*[_type == "portfolioItem"]{
   _id,
   title,
-  mainImage
+  mainImage,
+  category,
+  videoUrl
 }`;
+
 const projects = await sanityClient.fetch(query);
+const categories = [...new Set(projects.map((p: any) => p.category || 'Other'))];
 ---
 
 <section class="gallery-wrapper">
-  <div class="cinematic-grid">
-    {projects.map((project, index) => (
-      <div class="grid-item">
-        {project.mainImage && (
-           <img 
-             src={urlFor(project.mainImage).width(1600).auto('format').url()} 
-             alt={project.title}
-             loading={index < 2 ? "eager" : "lazy"} 
-           />
-        )}
-        <p class="caption">{project.title}</p>
-      </div>
-    ))}
+  <div class="portfolio-container">
+    {categories.map((category) => {
+      const categoryProjects = projects.filter((p: any) => (p.category || 'Other') === category);
+      const photos = categoryProjects.filter((p: any) => !p.videoUrl && p.mainImage); 
+      const videos = categoryProjects.filter((p: any) => p.videoUrl);
+
+      return (
+        <div class="category-section" id={String(category).toLowerCase().replace(' ', '-')}>
+          
+          <h2 class="category-title reveal reveal-left">{category}</h2>
+
+          {photos.length > 0 && (
+            <div class="media-group">
+              <h3 class="media-subtitle reveal reveal-right">Photography</h3>
+              <div class="cinematic-grid">
+                {photos.map((project: any, index: number) => (
+                  <div class="grid-item reveal reveal-scale">
+                    <img 
+                      src={urlFor(project.mainImage).width(1600).auto('format').url()} 
+                      alt={project.title}
+                      class="media-element"
+                      loading={index < 2 ? "eager" : "lazy"} 
+                    />
+                    <p class="caption">{project.title}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {videos.length > 0 && (
+            <div class="media-group">
+              <h3 class="media-subtitle reveal reveal-right">Motion / Video</h3>
+              <div class="cinematic-grid">
+                {videos.map((project: any) => (
+                  <div class="grid-item reveal reveal-scale">
+                    <video 
+                      src={project.videoUrl} 
+                      autoplay 
+                      loop 
+                      muted 
+                      playsinline 
+                      class="media-element"
+                    ></video>
+                    <p class="caption">{project.title}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+        </div>
+      );
+    })}
   </div>
 </section>
 
@@ -33,7 +78,7 @@ const projects = await sanityClient.fetch(query);
     padding: 0;
     width: 100%;
     overflow-x: hidden;
-	scroll-behavior: initial
+    scroll-behavior: initial;
   }
   
   *, *::before, *::after {
@@ -48,6 +93,44 @@ const projects = await sanityClient.fetch(query);
     overflow-x: hidden;
   }
 
+  .portfolio-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8rem;
+  }
+
+  .category-section {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  .category-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    padding-bottom: 1rem;
+    margin: 0 0 1rem 0;
+    color: #111;
+  }
+
+  .media-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .media-subtitle {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: #666;
+    margin: 0;
+  }
+
+  /* Foto grid*/
   .cinematic-grid {
     display: grid;
     grid-template-columns: repeat(12, 1fr);
@@ -68,20 +151,31 @@ const projects = await sanityClient.fetch(query);
     max-height: 50vh;
   }
 
-  .grid-item img {
+  .media-element {
     width: 100%;
     height: 100%;
     object-fit: contain;
     border-radius: 4px;
     display: block;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+                opacity 0.4s ease, 
+                filter 0.4s ease,
+                box-shadow 0.4s ease;
     max-width: 100%;
+    will-change: transform, opacity, filter;
   }
 
-  .grid-item img:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  .cinematic-grid:has(.grid-item:hover) .grid-item:not(:hover) .media-element {
+    opacity: 0.4;
+    filter: grayscale(30%);
+  }
+
+  .cinematic-grid .grid-item:hover .media-element {
+    transform: scale(1.03) translateY(-4px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    z-index: 2;
+    position: relative;
   }
 
   .caption {
@@ -152,6 +246,14 @@ const projects = await sanityClient.fetch(query);
     .gallery-wrapper {
       padding: 4vh 3vw;
     }
+    
+    .portfolio-container {
+      gap: 4rem;
+    }
+    
+    .category-title {
+      font-size: 2.5rem;
+    }
 
     .cinematic-grid {
       display: flex;
@@ -163,7 +265,7 @@ const projects = await sanityClient.fetch(query);
       margin-top: 0;
     }
 
-    .grid-item img {
+    .media-element {
       border-radius: 8px;
     }
 
@@ -176,18 +278,16 @@ const projects = await sanityClient.fetch(query);
 <script>
   import Lenis from '@studio-freight/lenis';
 
-  // Ініціалізація з кінематографічними налаштуваннями
   const lenis = new Lenis({
-    duration: 1.5, // Тривалість ковзання (чим більше, тим плавнішй рух)
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Крива прискорення
+    duration: 1.5, 
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), 
     direction: 'vertical',
     gestureDirection: 'vertical',
     smooth: true,
-    smoothTouch: false, // На мобільних пристроях залишаємо нативний скрол для зручності
+    smoothTouch: false, 
     touchMultiplier: 2,
   });
 
-  // Цикл оновлення кадрів (Web Performance API)
   function raf(time) {
     lenis.raf(time);
     requestAnimationFrame(raf);

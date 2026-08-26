@@ -1,5 +1,7 @@
 ---
 // src/components/Header.astro
+const pathname = Astro.url.pathname;
+const isHome = pathname === '/' || pathname === '/index.html';
 ---
 
 <header class="site-header">
@@ -10,7 +12,8 @@
   
   <nav class="navigation">
     <a href="/gallery" class="nav-link">Work</a>
-    <a href="#contact" class="nav-link">Contact</a>
+    <a href={isHome ? "#about" : "/#about"} class="nav-link">About</a>
+    <a href={isHome ? "#contact" : "/#contact"} class="nav-link">Contact</a>
   </nav>
 </header>
 
