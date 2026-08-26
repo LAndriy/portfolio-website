@@ -13,64 +13,113 @@ const query = `*[_type == "portfolioItem"]{
 const projects = await sanityClient.fetch(query);
 const categories = [...new Set(projects.map((p: any) => p.category || 'Other'))];
 categories.sort((a, b) => {
-  if (a === 'Other') return 1;  // Відправляємо a в кінець
-  if (b === 'Other') return -1; // Відправляємо b в кінець
-  return a.localeCompare(b);    // Сортуємо за абеткою (наприклад, Commercial, Fashion...)
+  if (a === 'Other') return 1;
+  if (b === 'Other') return -1;
+  return a.localeCompare(b);
 });
+
+// Split into photography and motion
+const photos = projects.filter((p: any) => !p.videoUrl && p.Image);
+const videos = projects.filter((p: any) => p.videoUrl);
 ---
 
 <section class="gallery-wrapper">
-  <div class="portfolio-container">
+  <div class="gallery-header">
+    <h1 class="main-title">Portfolio</h1>
+    
+    <!-- Tabs -->
+    <div class="tabs-container">
+      <button 
+        class="tab-button active"
+        id="photography-tab"
+        onclick="switchTab('photography')"
+      >
+        <span class="tab-icon">📷</span>
+        <span class="tab-text">Photography</span>
+        <span class="tab-count">{photos.length}</span>
+      </button>
+      
+      <button 
+        class="tab-button"
+        id="motion-tab"
+        onclick="switchTab('motion')"
+      >
+        <span class="tab-icon">🎬</span>
+        <span class="tab-text">Motion</span>
+        <span class="tab-count">{videos.length}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Photography Grid -->
+  <div id="photography-content" class="gallery-content active">
     {categories.map((category) => {
-      const categoryProjects = projects.filter((p: any) => (p.category || 'Other') === category);
-      const photos = categoryProjects.filter((p: any) => !p.videoUrl && p.Image); 
-      const videos = categoryProjects.filter((p: any) => p.videoUrl);
-
+      const categoryPhotos = photos.filter((p: any) => (p.category || 'Other') === category);
+      
+      if (categoryPhotos.length === 0) return null;
+      
       return (
-        <div class="category-section" id={String(category).toLowerCase().replace(' ', '-')}>
-          
-          <h2 class="category-title reveal reveal-left">{category}</h2>
-
-          {photos.length > 0 && (
-            <div class="media-group">
-              <h3 class="media-subtitle reveal reveal-right">Photography</h3>
-              <div class="cinematic-grid">
-                {photos.map((project: any, index: number) => (
-                  <div class="grid-item reveal reveal-scale">
-                    <img 
-                      src={urlFor(project.Image).width(2400).auto('format').quality(90).url()} 
-                      alt={project.title}
-                      class="media-element"
-                      loading={index < 2 ? "eager" : "lazy"}
-                    />
-                    <p class="caption">{project.title}</p>
+        <div class="category-section">
+          <h2 class="category-label">{category}</h2>
+          <div class="masonry-grid">
+            {categoryPhotos.map((project: any, index: number) => (
+              <div class="masonry-item" style={`animation-delay: ${index * 0.05}s`}>
+                <div class="masonry-card">
+                  <img 
+                    src={urlFor(project.Image).width(2400).auto('format').quality(90).url()} 
+                    alt={project.title}
+                    class="masonry-image"
+                    loading={index < 4 ? "eager" : "lazy"}
+                  />
+                  <div class="masonry-overlay">
+                    <div class="overlay-content">
+                      <h3 class="overlay-title">{project.title}</h3>
+                      <span class="overlay-category">{category}</span>
+                    </div>
                   </div>
-                ))}
+                </div>
               </div>
-            </div>
-          )}
+            ))}
+          </div>
+        </div>
+      );
+    })}
+  </div>
 
-          {videos.length > 0 && (
-            <div class="media-group">
-              <h3 class="media-subtitle reveal reveal-right">Motion / Video</h3>
-              <div class="cinematic-grid">
-                {videos.map((project: any) => (
-                  <div class="grid-item reveal reveal-scale">
-                    <video 
-                      src={project.videoUrl} 
-                      autoplay 
-                      loop 
-                      muted 
-                      playsinline 
-                      class="media-element"
-                    ></video>
-                    <p class="caption">{project.title}</p>
+  <!-- Motion Grid -->
+  <div id="motion-content" class="gallery-content">
+    {categories.map((category) => {
+      const categoryVideos = videos.filter((p: any) => (p.category || 'Other') === category);
+      
+      if (categoryVideos.length === 0) return null;
+      
+      return (
+        <div class="category-section">
+          <h2 class="category-label">{category}</h2>
+          <div class="masonry-grid">
+            {categoryVideos.map((project: any, index: number) => (
+              <div class="masonry-item" style={`animation-delay: ${index * 0.05}s`}>
+                <div class="masonry-card video-card">
+                  <video 
+                    src={project.videoUrl} 
+                    autoplay 
+                    loop 
+                    muted 
+                    playsinline 
+                    class="masonry-video"
+                    data-video-id={project._id}
+                  ></video>
+                  <div class="masonry-overlay">
+                    <div class="overlay-content">
+                      <h3 class="overlay-title">{project.title}</h3>
+                      <span class="overlay-category">{category}</span>
+                      <span class="video-indicator">▶ Click for sound</span>
+                    </div>
                   </div>
-                ))}
+                </div>
               </div>
-            </div>
-          )}
-
+            ))}
+          </div>
         </div>
       );
     })}
@@ -83,7 +132,6 @@ categories.sort((a, b) => {
     padding: 0;
     width: 100%;
     overflow-x: hidden;
-    scroll-behavior: initial;
   }
   
   *, *::before, *::after {
@@ -93,253 +141,354 @@ categories.sort((a, b) => {
   .gallery-wrapper {
     width: 100%;
     min-height: 100vh;
-    padding: 8vh 5vw;
+    padding: 6vh 5vw;
     background-color: #FAFAFA;
     overflow-x: hidden;
   }
 
-  .portfolio-container {
+  /* Header */
+  .gallery-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .main-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #111;
+    margin: 0 0 2rem 0;
+  }
+
+  /* Tabs */
+  .tabs-container {
     display: flex;
-    flex-direction: column;
-    gap: 8rem;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .tab-button {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 2rem;
+    background: transparent;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #666;
+  }
+
+  .tab-button:hover {
+    border-color: #111;
+    color: #111;
+    transform: translateY(-2px);
+  }
+
+  .tab-button.active {
+    background: #111;
+    border-color: #111;
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .tab-icon {
+    font-size: 1.2rem;
+  }
+
+  .tab-text {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .tab-count {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .tab-button.active .tab-count {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  /* Content Sections */
+  .gallery-content {
+    display: none;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .gallery-content.active {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
   }
 
   .category-section {
-    display: flex;
-    flex-direction: column;
-    gap: 3rem;
+    margin-bottom: 6rem;
   }
 
-  .category-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 3.5rem;
-    text-transform: uppercase;
-    border-bottom: 1px solid rgba(0,0,0,0.1);
-    padding-bottom: 1rem;
-    margin: 0 0 1rem 0;
-    color: #111;
-  }
-
-  .media-group {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
-  .media-subtitle {
+  .category-label {
     font-family: 'Inter', sans-serif;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.15em;
-    color: #666;
-    margin: 0;
+    letter-spacing: 0.2em;
+    color: #999;
+    margin: 0 0 2rem 0;
+    padding-left: 0.5rem;
   }
 
-  /* Foto grid*/
-  .cinematic-grid {
+  /* Masonry Grid */
+  .masonry-grid {
     display: grid;
-    grid-template-columns: repeat(12, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 1.5rem;
-    align-items: start;
     width: 100%;
     max-width: 1800px;
     margin: 0 auto;
-    box-sizing: border-box;
   }
 
-  .grid-item {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    overflow: visible;
-    min-height: auto;
+  .masonry-item {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: masonryReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
-  .media-element {
-    width: 100%;
-    height: auto;
-    min-height: 400px;
-    max-height: 70vh;
-    object-fit: cover;
-    border-radius: 4px;
-    display: block;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
-                opacity 0.4s ease, 
-                filter 0.4s ease,
-                box-shadow 0.4s ease;
-    max-width: 100%;
-    will-change: transform, opacity, filter;
+  @keyframes masonryReveal {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
-  .portfolio-container:has(.grid-item:hover) .grid-item:not(:hover) .media-element {
-    opacity: 0.4;
-    filter: grayscale(30%);
-  }
-
-  .portfolio-container .grid-item:hover .media-element {
-    transform: scale(1.03) translateY(-4px);
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
-    z-index: 2;
+  .masonry-card {
     position: relative;
-  }
-
-  .caption {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 0.85rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #333;
-    opacity: 0.8;
-    margin: 0;
-    padding-left: 0.25rem;
-    line-height: 1.4;
-    white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+    border-radius: 8px;
+    cursor: pointer;
+    aspect-ratio: 3/4;
+    background: #e5e5e5;
   }
 
-  /* Pattern 1: Large left */
-  .grid-item:nth-child(4n + 1) {
-    grid-column: 1 / 9;
-    grid-row: span 2;
+  .masonry-card:nth-child(3n+1) {
+    aspect-ratio: 4/5;
   }
 
-  /* Pattern 2: Small right */
-  .grid-item:nth-child(4n + 2) {
-    grid-column: 9 / 13;
-    margin-top: 8rem;
+  .masonry-card:nth-child(5n+2) {
+    aspect-ratio: 1/1;
   }
 
-  /* Pattern 3: Medium center */
-  .grid-item:nth-child(4n + 3) {
-    grid-column: 2 / 11;
-    margin-top: 4rem;
+  .masonry-card:nth-child(4n+3) {
+    aspect-ratio: 3/2;
   }
 
-  /* Pattern 4: Small left */
-  .grid-item:nth-child(4n + 4) {
-    grid-column: 1 / 5;
-    margin-top: 2rem;
+  .masonry-image,
+  .masonry-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  /* Large screens adaptation (>1920px) */
+  .masonry-card:hover .masonry-image,
+  .masonry-card:hover .masonry-video {
+    transform: scale(1.08);
+  }
+
+  /* Overlay */
+  .masonry-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    display: flex;
+    align-items: flex-end;
+    padding: 1.5rem;
+  }
+
+  .masonry-card:hover .masonry-overlay {
+    opacity: 1;
+  }
+
+  .overlay-content {
+    color: #fff;
+    transform: translateY(20px);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .masonry-card:hover .overlay-content {
+    transform: translateY(0);
+  }
+
+  .overlay-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0 0 0.5rem 0;
+    line-height: 1.2;
+  }
+
+  .overlay-category {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    opacity: 0.8;
+  }
+
+  .video-indicator {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.5rem 1rem;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    margin-top: 1rem;
+    backdrop-filter: blur(10px);
+  }
+
+  /* Video Card Special */
+  .video-card .masonry-overlay {
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, transparent 60%);
+  }
+
+  /* Large screens */
   @media (min-width: 1921px) {
-    .cinematic-grid {
+    .masonry-grid {
       max-width: 2200px;
       gap: 2rem;
     }
 
-    .grid-item:nth-child(4n + 1) {
-      grid-column: 1 / 8;
+    .main-title {
+      font-size: 5rem;
     }
 
-    .grid-item:nth-child(4n + 2) {
-      grid-column: 8 / 13;
-      margin-top: 10rem;
-    }
-
-    .grid-item:nth-child(4n + 3) {
-      grid-column: 2 / 12;
-      margin-top: 6rem;
-    }
-
-    .grid-item:nth-child(4n + 4) {
-      grid-column: 1 / 4;
-      margin-top: 3rem;
-    }
-
-    .media-element {
-      min-height: 500px;
-      max-height: 75vh;
-    }
-
-    .caption {
-      font-size: 0.9rem;
+    .overlay-title {
+      font-size: 1.5rem;
     }
   }
 
-  /* Tablet adaptation */
+  /* Tablet */
   @media (max-width: 1024px) {
-    .cinematic-grid {
-      grid-template-columns: repeat(8, 1fr);
+    .masonry-grid {
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
       gap: 1rem;
     }
 
-    .grid-item:nth-child(4n + 1) {
-      grid-column: 1 / 6;
+    .main-title {
+      font-size: 3rem;
     }
 
-    .grid-item:nth-child(4n + 2) {
-      grid-column: 6 / 9;
-      margin-top: 5rem;
-    }
-
-    .grid-item:nth-child(4n + 3) {
-      grid-column: 2 / 8;
-      margin-top: 3rem;
-    }
-
-    .grid-item:nth-child(4n + 4) {
-      grid-column: 1 / 4;
-      margin-top: 2rem;
+    .tab-button {
+      padding: 0.75rem 1.5rem;
+      font-size: 0.85rem;
     }
   }
 
-  /* Mobile adaptation */
+  /* Mobile */
   @media (max-width: 768px) {
     .gallery-wrapper {
       padding: 4vh 3vw;
     }
-    
-    .portfolio-container {
-      gap: 4rem;
+
+    .gallery-header {
+      margin-bottom: 2rem;
     }
-    
-    .category-title {
+
+    .main-title {
       font-size: 2.5rem;
+      margin-bottom: 1.5rem;
     }
 
-    .cinematic-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 2rem;
+    .tabs-container {
+      gap: 0.5rem;
     }
 
-    .grid-item:nth-child(n) {
-      margin-top: 0;
+    .tab-button {
+      padding: 0.75rem 1.25rem;
+      font-size: 0.8rem;
+      flex: 1;
+      justify-content: center;
     }
 
-    .media-element {
-      border-radius: 8px;
+    .tab-text {
+      display: none;
     }
 
-    .caption {
-      font-size: 0.75rem;
-      white-space: normal;
+    .masonry-grid {
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .category-section {
+      margin-bottom: 3rem;
+    }
+
+    .overlay-title {
+      font-size: 1rem;
+    }
+
+    .overlay-category {
+      font-size: 0.65rem;
     }
   }
 </style>
 
 <script>
-  import Lenis from '@studio-freight/lenis';
+  function switchTab(tab) {
+    // Update buttons
+    document.querySelectorAll('.tab-button').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    document.getElementById(`${tab}-tab`).classList.add('active');
 
-  const lenis = new Lenis({
-    duration: 1.5, 
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), 
-    direction: 'vertical',
-    gestureDirection: 'vertical',
-    smooth: true,
-    smoothTouch: false, 
-    touchMultiplier: 2,
-  });
+    // Update content
+    document.querySelectorAll('.gallery-content').forEach(content => {
+      content.classList.remove('active');
+    });
+    document.getElementById(`${tab}-content`).classList.add('active');
 
-  function raf(time) {
-    lenis.raf(time);
-    requestAnimationFrame(raf);
+    // Re-trigger animations
+    const activeContent = document.getElementById(`${tab}-content`);
+    const items = activeContent.querySelectorAll('.masonry-item');
+    items.forEach((item, index) => {
+      item.style.animation = 'none';
+      item.offsetHeight; // Trigger reflow
+      item.style.animation = `masonryReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${index * 0.05}s forwards`;
+    });
   }
 
-  requestAnimationFrame(raf);
+  // Video audio toggle
+  document.addEventListener('DOMContentLoaded', () => {
+    const videoCards = document.querySelectorAll('.video-card');
+    videoCards.forEach(card => {
+      const video = card.querySelector('.masonry-video');
+      const indicator = card.querySelector('.video-indicator');
+      
+      card.addEventListener('click', () => {
+        if (video.muted) {
+          video.muted = false;
+          video.volume = 0.5;
+          indicator.textContent = '🔊 Sound on';
+        } else {
+          video.muted = true;
+          indicator.textContent = '▶ Click for sound';
+        }
+      });
+    });
+  });
 </script>
