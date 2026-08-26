@@ -38,10 +38,10 @@ categories.sort((a, b) => {
                 {photos.map((project: any, index: number) => (
                   <div class="grid-item reveal reveal-scale">
                     <img 
-                      src={urlFor(project.Image).width(1600).auto('format').url()} 
+                      src={urlFor(project.Image).width(2400).auto('format').quality(90).url()} 
                       alt={project.title}
                       class="media-element"
-                      loading={index < 2 ? "eager" : "lazy"} 
+                      loading={index < 2 ? "eager" : "lazy"}
                     />
                     <p class="caption">{project.title}</p>
                   </div>
@@ -93,7 +93,7 @@ categories.sort((a, b) => {
   .gallery-wrapper {
     width: 100%;
     min-height: 100vh;
-    padding: 8vh 4vw;
+    padding: 8vh 5vw;
     background-color: #FAFAFA;
     overflow-x: hidden;
   }
@@ -142,7 +142,7 @@ categories.sort((a, b) => {
     gap: 1.5rem;
     align-items: start;
     width: 100%;
-    max-width: 1600px;
+    max-width: 1800px;
     margin: 0 auto;
     box-sizing: border-box;
   }
@@ -152,14 +152,16 @@ categories.sort((a, b) => {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    overflow: hidden;
-    max-height: 50vh;
+    overflow: visible;
+    min-height: auto;
   }
 
   .media-element {
     width: 100%;
-    height: 100%;
-    object-fit: contain;
+    height: auto;
+    min-height: 400px;
+    max-height: 70vh;
+    object-fit: cover;
     border-radius: 4px;
     display: block;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
@@ -185,14 +187,18 @@ categories.sort((a, b) => {
 
   .caption {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: #333;
-    opacity: 0.7;
+    opacity: 0.8;
     margin: 0;
     padding-left: 0.25rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* Pattern 1: Large left */
@@ -204,19 +210,55 @@ categories.sort((a, b) => {
   /* Pattern 2: Small right */
   .grid-item:nth-child(4n + 2) {
     grid-column: 9 / 13;
-    margin-top: 20vh;
+    margin-top: 8rem;
   }
 
   /* Pattern 3: Medium center */
   .grid-item:nth-child(4n + 3) {
     grid-column: 2 / 11;
-    margin-top: 10vh;
+    margin-top: 4rem;
   }
 
   /* Pattern 4: Small left */
   .grid-item:nth-child(4n + 4) {
     grid-column: 1 / 5;
-    margin-top: 5vh;
+    margin-top: 2rem;
+  }
+
+  /* Large screens adaptation (>1920px) */
+  @media (min-width: 1921px) {
+    .cinematic-grid {
+      max-width: 2200px;
+      gap: 2rem;
+    }
+
+    .grid-item:nth-child(4n + 1) {
+      grid-column: 1 / 8;
+    }
+
+    .grid-item:nth-child(4n + 2) {
+      grid-column: 8 / 13;
+      margin-top: 10rem;
+    }
+
+    .grid-item:nth-child(4n + 3) {
+      grid-column: 2 / 12;
+      margin-top: 6rem;
+    }
+
+    .grid-item:nth-child(4n + 4) {
+      grid-column: 1 / 4;
+      margin-top: 3rem;
+    }
+
+    .media-element {
+      min-height: 500px;
+      max-height: 75vh;
+    }
+
+    .caption {
+      font-size: 0.9rem;
+    }
   }
 
   /* Tablet adaptation */
@@ -232,17 +274,17 @@ categories.sort((a, b) => {
 
     .grid-item:nth-child(4n + 2) {
       grid-column: 6 / 9;
-      margin-top: 10vh;
+      margin-top: 5rem;
     }
 
     .grid-item:nth-child(4n + 3) {
       grid-column: 2 / 8;
-      margin-top: 8vh;
+      margin-top: 3rem;
     }
 
     .grid-item:nth-child(4n + 4) {
       grid-column: 1 / 4;
-      margin-top: 4vh;
+      margin-top: 2rem;
     }
   }
 
@@ -276,6 +318,7 @@ categories.sort((a, b) => {
 
     .caption {
       font-size: 0.75rem;
+      white-space: normal;
     }
   }
 </style>
