@@ -5,20 +5,25 @@ import { urlFor } from '../utils/sanity.ts';
 const query = `*[_type == "portfolioItem"]{
   _id,
   title,
-  mainImage,
+  Image,
   category,
   videoUrl
 }`;
 
 const projects = await sanityClient.fetch(query);
 const categories = [...new Set(projects.map((p: any) => p.category || 'Other'))];
+categories.sort((a, b) => {
+  if (a === 'Other') return 1;  // Відправляємо a в кінець
+  if (b === 'Other') return -1; // Відправляємо b в кінець
+  return a.localeCompare(b);    // Сортуємо за абеткою (наприклад, Commercial, Fashion...)
+});
 ---
 
 <section class="gallery-wrapper">
   <div class="portfolio-container">
     {categories.map((category) => {
       const categoryProjects = projects.filter((p: any) => (p.category || 'Other') === category);
-      const photos = categoryProjects.filter((p: any) => !p.videoUrl && p.mainImage); 
+      const photos = categoryProjects.filter((p: any) => !p.videoUrl && p.Image); 
       const videos = categoryProjects.filter((p: any) => p.videoUrl);
 
       return (
@@ -33,7 +38,7 @@ const categories = [...new Set(projects.map((p: any) => p.category || 'Other'))]
                 {photos.map((project: any, index: number) => (
                   <div class="grid-item reveal reveal-scale">
                     <img 
-                      src={urlFor(project.mainImage).width(1600).auto('format').url()} 
+                      src={urlFor(project.Image).width(1600).auto('format').url()} 
                       alt={project.title}
                       class="media-element"
                       loading={index < 2 ? "eager" : "lazy"} 
@@ -166,12 +171,12 @@ const categories = [...new Set(projects.map((p: any) => p.category || 'Other'))]
     will-change: transform, opacity, filter;
   }
 
-  .cinematic-grid:has(.grid-item:hover) .grid-item:not(:hover) .media-element {
+  .portfolio-container:has(.grid-item:hover) .grid-item:not(:hover) .media-element {
     opacity: 0.4;
     filter: grayscale(30%);
   }
 
-  .cinematic-grid .grid-item:hover .media-element {
+  .portfolio-container .grid-item:hover .media-element {
     transform: scale(1.03) translateY(-4px);
     box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
     z-index: 2;
