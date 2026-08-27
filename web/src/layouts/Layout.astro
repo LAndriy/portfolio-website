@@ -2,18 +2,127 @@
 // src/layouts/Layout.astro
 interface Props {
   title: string;
+  description?: string;
+  image?: string;
 }
 
-const { title } = Astro.props;
+const { 
+  title, 
+  description = "Profesjonalna fotografia komercyjna, portretowa i artystyczna oraz produkcja wideo. Rzeszów i cała Polska. Odkryj portfolio Anastasii Lutynets.",
+  image = "/logo.png"
+} = Astro.props;
+
+const siteName = "Anastasiia Lutynets";
+const canonicalURL = new URL(Astro.url.pathname, Astro.site || "https://anastasiialutynets.vercel.app").href;
+const ogImageURL = new URL(image, Astro.site || "https://anastasiialutynets.vercel.app").href;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${Astro.site || "https://anastasiialutynets.vercel.app"}/#person`,
+      "name": "Anastasiia Lutynets",
+      "jobTitle": "Fotograf & Visual Storyteller",
+      "url": canonicalURL,
+      "image": ogImageURL,
+      "description": description,
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Rzeszów",
+        "addressCountry": "PL"
+      },
+      "sameAs": [
+        "https://www.instagram.com/lutynetsa"
+      ],
+      "knowsAbout": [
+        "Fotografia komercyjna",
+        "Fotografia portretowa",
+        "Fotografia modowa",
+        "Fotografia artystyczna",
+        "Produkcja wideo"
+      ]
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": `${Astro.site || "https://anastasiialutynets.vercel.app"}/#service`,
+      "name": "Anastasiia Lutynets Photography",
+      "url": canonicalURL,
+      "image": ogImageURL,
+      "description": description,
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Rzeszów",
+        "addressCountry": "PL"
+      },
+      "areaServed": [
+        {
+          "@type": "City",
+          "name": "Rzeszów"
+        },
+        {
+          "@type": "Country",
+          "name": "Polska"
+        }
+      ],
+      "priceRange": "$$"
+    }
+  ]
+};
 ---
 
 <!doctype html>
-<html lang="uk">
+<html lang="pl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/logo.png" />
-    <title>{title}</title>
+    <link rel="canonical" href={canonicalURL} />
+    
+    <!-- Google Fonts Non-blocking Load -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link 
+      rel="preload" 
+      as="style" 
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" 
+    />
+    <link 
+      rel="stylesheet" 
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" 
+      media="print" 
+      onload="this.media='all'" 
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" />
+    </noscript>
+
+    <!-- SEO Meta Tags -->
+    <title>{title} | {siteName}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content="fotograf Rzeszów, fotografia komercyjna, fotografia portretowa, fotografia artystyczna, fotografia modowa, sesje zdjęciowe, wideo, portfolio, Anastasiia Lutynets" />
+    <meta name="author" content="Anastasiia Lutynets" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#FAFAFA" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={`${title} | ${siteName}`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="pl_PL" />
+    
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonicalURL} />
+    <meta name="twitter:title" content={`${title} | ${siteName}`} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
+    
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
     <div class="custom-cursor" id="custom-cursor"></div>
@@ -35,7 +144,7 @@ const { title } = Astro.props;
         box-sizing: border-box;
       }
       
-      /* Стилі курсора */
+      /* Cursor styles */
       .custom-cursor { position: fixed; top: 0; left: 0; width: 16px; height: 16px; background-color: #111; border-radius: 35%; pointer-events: none; z-index: 9999; mix-blend-mode: difference; transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease; will-change: transform; }
       .custom-cursor.hovered { width: 80px; height: 80px; background-color: rgba(255, 255, 255, 0.9); mix-blend-mode: normal; }
       @media (max-width: 768px) {
@@ -43,7 +152,7 @@ const { title } = Astro.props;
         .custom-cursor { display: none; }
       }
 
-      /* Стилі анімації */
+      /* Animation style */
       .reveal {
        opacity: 0;
        transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), 
@@ -73,7 +182,7 @@ const { title } = Astro.props;
     <script>
       import Lenis from '@studio-freight/lenis';
 
-      /* Логіка Lenis та курсора */
+      /* Lenis & cursor logic */
       const lenis = new Lenis({ duration: 1.5, smooth: true });
 
       document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -105,7 +214,7 @@ const { title } = Astro.props;
       }
       requestAnimationFrame(raf);
 
-      /* Логіка анімації */
+      /* Animation logic */
       const observerOptions = {
       root: null,
       rootMargin: '0px',
@@ -121,9 +230,9 @@ const { title } = Astro.props;
       });
     }, observerOptions);
 
-    /* Звук */
+    /* Sound */
     const hoverSound = new Audio('/sounds/hover.mp3');
-    hoverSound.volume = 0.15; // Робимо звук ДУЖЕ тихим (15% гучності)
+    hoverSound.volume = 0.15; // Dźwięk hover (15% głośności)
 
     const interactiveElements = document.querySelectorAll('a, .grid-item img');
 

@@ -6,14 +6,13 @@ const isHome = pathname === '/' || pathname === '/index.html';
 
 <header class="site-header">
   <div class="logo">
-    <!-- Замість тексту тут згодом можна вставити SVG-логотип -->
-    <a href="/">NAME.</a> 
+    <a href="/">A. LUTYNETS</a> 
   </div>
   
   <nav class="navigation">
-    <a href="/gallery" class="nav-link">Work</a>
-    <a href={isHome ? "#about" : "/#about"} class="nav-link">About</a>
-    <a href={isHome ? "#contact" : "/#contact"} class="nav-link">Contact</a>
+    <a href="/gallery" class="nav-link">Portfolio</a>
+    <a href={isHome ? "#about" : "/#about"} class="nav-link">O mnie</a>
+    <a href={isHome ? "#contact" : "/#contact"} class="nav-link">Kontakt</a>
   </nav>
 </header>
 
@@ -28,13 +27,11 @@ const isHome = pathname === '/' || pathname === '/index.html';
     justify-content: space-between;
     align-items: center;
     z-index: 100;
-    /* mix-blend-mode дозволяє тексту залишатися видимим на будь-якому фоні */
     mix-blend-mode: difference; 
     color: #FFF; 
   }
 
   .logo a {
-    /* Тут використовуватиметься ваш акцентний, жирний шрифт */
     font-family: 'Playfair Display', serif; 
     font-size: 1.5rem;
     font-weight: 700;
@@ -50,7 +47,6 @@ const isHome = pathname === '/' || pathname === '/index.html';
   }
 
   .nav-link {
-    /* Тут використовується ваш простий, тонкий шрифт */
     font-family: 'Inter', sans-serif;
     font-size: 0.9rem;
     font-weight: 400;
@@ -62,7 +58,6 @@ const isHome = pathname === '/' || pathname === '/index.html';
     padding-bottom: 4px;
   }
 
-  /* Плавний hover-ефект для посилань (підкреслення) */
   .nav-link::after {
     content: '';
     position: absolute;
@@ -78,7 +73,7 @@ const isHome = pathname === '/' || pathname === '/index.html';
     width: 100%;
   }
 
-  /* Мобільна адаптація */
+  /* Mobile */
   @media (max-width: 768px) {
     .site-header {
       padding: 3vh 4vw;

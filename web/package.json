@@ -12,6 +12,7 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.3",
     "@sanity/astro": "^3.1.0",
     "@studio-freight/lenis": "^1.0.42",
     "astro": "^7.2.6"

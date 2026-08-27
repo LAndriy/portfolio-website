@@ -1,0 +1,6 @@
+# robots.txt for portfolio website
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://anastasiialutynets.vercel.app/sitemap.xml

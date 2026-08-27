@@ -34,9 +34,11 @@ export default defineType({
       type: 'string',
       options: {
         list: [
-          { title: 'Портрет', value: 'portrait' },
-          { title: 'Весілля', value: 'wedding' },
-          { title: 'Репортаж', value: 'reportage' }
+          { title: 'Portret', value: 'portrait' },
+          { title: 'Ślub', value: 'wedding' },
+          { title: 'Reportaż', value: 'reportage' },
+          { title: 'Moda / Fashion', value: 'fashion' },
+          { title: 'Komercyjne', value: 'commercial' }
         ],
       }
     })
