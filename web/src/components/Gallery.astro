@@ -1,13 +1,13 @@
 ---
 import { sanityClient } from 'sanity:client';
-import { urlFor } from '../utils/sanity.ts';
+import { urlFor, urlForFile } from '../utils/sanity.ts';
 
 const query = `*[_type == "portfolioItem"]{
   _id,
   title,
   Image,
   category,
-  videoUrl
+  Video
 }`;
 
 const projects = await sanityClient.fetch(query);
@@ -19,8 +19,8 @@ categories.sort((a, b) => {
 });
 
 // Split into photography and motion
-const photos = projects.filter((p: any) => !p.videoUrl && p.Image);
-const videos = projects.filter((p: any) => p.videoUrl);
+const photos = projects.filter((p: any) => !p.Video && p.Image);
+const videos = projects.filter((p: any) => p.Video);
 ---
 
 <section class="gallery-wrapper">
@@ -32,7 +32,7 @@ const videos = projects.filter((p: any) => p.videoUrl);
       <button 
         class="tab-button active"
         id="photography-tab"
-        onclick="switchTab('photography')"
+        data-tab="photography"
       >
         <span class="tab-icon">📷</span>
         <span class="tab-text">Photography</span>
@@ -42,7 +42,7 @@ const videos = projects.filter((p: any) => p.videoUrl);
       <button 
         class="tab-button"
         id="motion-tab"
-        onclick="switchTab('motion')"
+        data-tab="motion"
       >
         <span class="tab-icon">🎬</span>
         <span class="tab-text">Motion</span>
@@ -97,28 +97,39 @@ const videos = projects.filter((p: any) => p.videoUrl);
         <div class="category-section">
           <h2 class="category-label">{category}</h2>
           <div class="masonry-grid">
-            {categoryVideos.map((project: any, index: number) => (
+            {categoryVideos.map((project: any, index: number) => {
+              const videoUrl = urlForFile(project.Video);
+              
+              return (
               <div class="masonry-item" style={`animation-delay: ${index * 0.05}s`}>
                 <div class="masonry-card video-card">
-                  <video 
-                    src={project.videoUrl} 
-                    autoplay 
-                    loop 
-                    muted 
-                    playsinline 
-                    class="masonry-video"
-                    data-video-id={project._id}
-                  ></video>
+                  {videoUrl ? (
+                    <video 
+                      src={videoUrl} 
+                      autoplay 
+                      loop 
+                      muted 
+                      playsinline 
+                      class="masonry-video"
+                      data-video-id={project._id}
+                    ></video>
+                  ) : (
+                    <div class="video-placeholder">
+                      <span class="placeholder-icon">🎬</span>
+                      <span class="placeholder-text">Video not available</span>
+                    </div>
+                  )}
                   <div class="masonry-overlay">
                     <div class="overlay-content">
                       <h3 class="overlay-title">{project.title}</h3>
                       <span class="overlay-category">{category}</span>
-                      <span class="video-indicator">▶ Click for sound</span>
+                      {videoUrl && <span class="video-indicator">▶ Click for sound</span>}
                     </div>
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       );
@@ -141,7 +152,7 @@ const videos = projects.filter((p: any) => p.videoUrl);
   .gallery-wrapper {
     width: 100%;
     min-height: 100vh;
-    padding: 6vh 5vw;
+    padding: 8vh 5vw 6vh 5vw;
     background-color: #FAFAFA;
     overflow-x: hidden;
   }
@@ -281,6 +292,10 @@ const videos = projects.filter((p: any) => p.videoUrl);
     background: #e5e5e5;
   }
 
+  .masonry-card.video-card {
+    aspect-ratio: 16/9;
+  }
+
   .masonry-card:nth-child(3n+1) {
     aspect-ratio: 4/5;
   }
@@ -366,6 +381,29 @@ const videos = projects.filter((p: any) => p.videoUrl);
     background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, transparent 60%);
   }
 
+  /* Video Placeholder */
+  .video-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    gap: 1rem;
+  }
+
+  .placeholder-icon {
+    font-size: 3rem;
+  }
+
+  .placeholder-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
   /* Large screens */
   @media (min-width: 1921px) {
     .masonry-grid {
@@ -445,10 +483,19 @@ const videos = projects.filter((p: any) => p.videoUrl);
     .overlay-category {
       font-size: 0.65rem;
     }
+
+    .placeholder-icon {
+      font-size: 2rem;
+    }
+
+    .placeholder-text {
+      font-size: 0.75rem;
+    }
   }
 </style>
 
 <script>
+  // Tab switching
   function switchTab(tab) {
     // Update buttons
     document.querySelectorAll('.tab-button').forEach(btn => {
@@ -472,8 +519,18 @@ const videos = projects.filter((p: any) => p.videoUrl);
     });
   }
 
-  // Video audio toggle
+  // Initialize tab listeners
   document.addEventListener('DOMContentLoaded', () => {
+    // Tab buttons
+    const tabButtons = document.querySelectorAll('.tab-button');
+    tabButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const tab = button.getAttribute('data-tab');
+        switchTab(tab);
+      });
+    });
+
+    // Video audio toggle
     const videoCards = document.querySelectorAll('.video-card');
     videoCards.forEach(card => {
       const video = card.querySelector('.masonry-video');
